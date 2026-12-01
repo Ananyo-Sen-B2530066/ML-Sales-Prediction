@@ -1,0 +1,7 @@
+-r requirements.txt
+
+# Additional dependencies for the original EDA and regression scripts
+matplotlib
+seaborn
+xgboost
+category-encoders

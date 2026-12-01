@@ -1,0 +1,11 @@
+{
+  "name": "sales-atlas",
+  "private": true,
+  "scripts": { "build": "vite build" },
+  "dependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "plotly.js-basic-dist-min": "^3.0.0"
+  },
+  "devDependencies": { "vite": "^7.0.0" }
+}
