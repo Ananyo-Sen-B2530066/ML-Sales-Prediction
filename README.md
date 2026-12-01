@@ -1,13 +1,22 @@
-# ML Sales Prediction: Video Game Sales Analysis and Sales Atlas
+# Sales Atlas | Video Game Sales Analysis and Prediction
 
-This project started as a machine learning study of global video game sales. The [original analysis and reports](#original-analysis-and-reports) cover exploratory data analysis, feature engineering, and a comparison of six regression models. **Sales Atlas** is the interactive application built on the same dataset, with a separate model for predictions using information available before release.
+How did game sales differ across platforms and regions, and how accurately can a release’s sales be estimated before launch? **Sales Atlas** explores both questions through an interactive dashboard and a machine learning study of 16,598 game-platform releases.
+
+[Read the short research report](Report/ML_Report_Short_Versions.pdf) · [View the full analysis and figures](Report/ML_Report_Original.pdf) · [Run the dashboard locally](#run-locally)
 
 ## Sales Atlas dashboard
 
-Sales Atlas explores 16,598 game-platform releases from the [Video Game Sales dataset](https://www.kaggle.com/datasets/gregorut/videogamesales) and estimates lifetime global sales for a game profile. FastAPI serves the prediction model and a React dashboard with interactive Plotly charts.
+The dashboard pairs a React and Plotly interface with a FastAPI backend. Both views use the [Video Game Sales dataset](https://www.kaggle.com/datasets/gregorut/videogamesales).
 
 - **Sales Overview:** Filter by platform, genre, publisher, and release year. Compare regional sales in a donut chart, rank platforms or genres, and sort the release table. The trend chart groups lifetime sales by **release year**; it does not show copies purchased in each calendar year.
 - **Predict Sales:** Enter a year, platform, genre, and publisher to estimate copies sold. Compare the result with a histogram of earlier releases on the same platform and in the same genre. The dashboard shows the model’s average error alongside a median-sales baseline.
+
+### What the models found
+
+| Experiment | Result | Interpretation |
+| --- | --- | --- |
+| Historical study: compare six regressors | Gradient Boosting achieved the highest reported test R², **0.7159**. | The models used observed regional sales shares, which are unavailable before launch. |
+| Dashboard: estimate sales from a release profile | On 3,886 held-out releases from 2011–2020, the random forest’s mean absolute error was **about 421,000 copies**, versus **444,000** for the training-set median. | The release profile improved on the baseline, but individual estimates can still be far from actual sales. |
 
 ## Dataset and project structure
 
@@ -25,6 +34,7 @@ ML-Sales-Prediction/
 │   ├── data.py
 │   └── train.py
 ├── frontend/                      # React, Plotly, and Vite
+├── pyproject.toml                 # Vercel entry point and build command
 ├── requirements.txt               # Dashboard and prediction model
 ├── requirements-research.txt      # Dashboard dependencies plus research libraries
 ├── .gitignore
@@ -33,16 +43,11 @@ ML-Sales-Prediction/
 
 ## Run locally
 
-Clone the project if you do not already have a local copy:
+Prerequisites: Python 3.11+, Node.js 22.12+, and npm.
 
 ```bash
 git clone https://github.com/Ananyo-Sen-B2530066/ML-Sales-Prediction.git
 cd ML-Sales-Prediction
-```
-
-Use Python 3.11+ and Node.js 22.12+. From the repository root (the folder containing `vgsales.csv`), run:
-
-```bash
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
@@ -54,21 +59,11 @@ python -m uvicorn dashboard.api:app --port 8000
 
 Open [the dashboard](http://localhost:8000) or [the interactive API docs](http://localhost:8000/docs). On subsequent runs, activate the environment and run the Uvicorn command. Retrain after changing the dataset or model; rebuild after changing the frontend.
 
-## Deploy to Vercel
+## Vercel deployment
 
-1. Add a `pyproject.toml` at the repository root with the following [FastAPI configuration](https://vercel.com/docs/frameworks/backend/fastapi):
+The frontend and API share one deployment. [Import the repository into Vercel](https://vercel.com/new) with the **FastAPI** preset and the **repository root** as the root directory. Leave the build command and output directory overrides unset. No application environment variables or API keys are required.
 
-   ```toml
-   [tool.vercel]
-   entrypoint = "dashboard.api:app"
-
-   [tool.vercel.scripts]
-   build = "npm ci --prefix frontend && npm run build --prefix frontend && python -m dashboard.train"
-   ```
-
-2. Push the configuration, `requirements.txt`, `vgsales.csv`, `dashboard/*.py`, and the frontend sources (including `frontend/package-lock.json`) to GitHub. The build generates `frontend/dist/` and `dashboard/sales_model.joblib`; neither needs to be committed.
-3. [Import the repository into Vercel](https://vercel.com/new). Use the repository root as the **Root Directory**, select **FastAPI**, and leave the build command override unset so Vercel uses the command above.
-4. Open the deployment URL. Check that **Sales Overview** loads and submit a profile in **Predict Sales** to verify that the deployed API can load the trained model.
+[`pyproject.toml`](pyproject.toml) identifies `dashboard.api:app` as the entry point. Its build command installs the locked frontend dependencies, builds the dashboard into `frontend/dist/`, and trains the model into `dashboard/sales_model.joblib`. Predictions use that saved model rather than retraining on each request.
 
 ## Model and units
 
