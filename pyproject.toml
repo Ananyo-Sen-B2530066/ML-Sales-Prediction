@@ -1,3 +1,17 @@
+[project]
+name = "sales-atlas"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115",
+    "pydantic>=2",
+    "uvicorn",
+    "joblib",
+    "numpy",
+    "pandas>=2",
+    "scikit-learn>=1.1",
+]
+
 [tool.vercel]
 entrypoint = "dashboard.api:app"
 
